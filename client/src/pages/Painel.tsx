@@ -190,6 +190,8 @@ export default function Painel() {
   const [aviso, setAviso] = useState("");
   const [loadingData, setLoadingData] = useState(false);
   const [loginLoading, setLoginLoading] = useState(false);
+  const [metaValor, setMetaValor] = useState("");
+  const [savingMeta, setSavingMeta] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [active, setActive] = useState("visao-geral");
 
@@ -207,6 +209,7 @@ export default function Painel() {
       }
       const data = (await response.json()) as Dados | null;
       setDados(data);
+      setMetaValor(data?.meta?.valor ? String(data.meta.valor) : "");
       setAviso(data ? "" : "Aguardando o primeiro envio do bot.");
     } catch (error) {
       setAviso(
@@ -236,6 +239,32 @@ export default function Painel() {
     }
   };
 
+  const salvarMeta = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!session?.access_token) return;
+    const valor = Number(metaValor);
+    if (!Number.isInteger(valor) || valor < 1 || valor > 10000000) {
+      setAviso("Informe uma meta inteira entre 1 e 10.000.000.");
+      return;
+    }
+    setSavingMeta(true);
+    try {
+      const response = await fetch("/api/painel", {
+        method: "PATCH",
+        headers: { Authorization: `Bearer ${session.access_token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ valor }),
+      });
+      const result = await response.json() as { error?: string; meta?: { valor: number } };
+      if (!response.ok) throw new Error(result.error ?? "Não consegui atualizar a meta.");
+      setDados((atual) => atual && atual.meta ? { ...atual, meta: { ...atual.meta, valor: result.meta?.valor ?? valor } } : atual);
+      setAviso("Meta atualizada. O bot aplicará o novo valor na próxima sincronização.");
+    } catch (error) {
+      setAviso(error instanceof Error ? error.message : "Não consegui atualizar a meta.");
+    } finally {
+      setSavingMeta(false);
+    }
+  };
+
   const goTo = (id: string) => {
     setActive(id);
     setMobileMenu(false);
@@ -245,7 +274,7 @@ export default function Painel() {
   };
 
   const stats = useMemo(() => {
-    const target = (dados?.membros.length ?? 0) * WEEKLY_TARGET_PER_MEMBER;
+    const target = (dados?.membros.length ?? 0) * (dados?.meta?.valor ?? WEEKLY_TARGET_PER_MEMBER);
     const current = dados?.meta.total ?? 0;
     return {
       target,
@@ -459,7 +488,7 @@ export default function Painel() {
             icon={<CircleDollarSign size={17} />}
             label="META DA SEMANA"
             value={`$${n(stats.current)}`}
-            note={`$50k por membro · alvo $${n(stats.target)}`}
+            note={`$${n(dados?.meta?.valor ?? WEEKLY_TARGET_PER_MEMBER)} por membro · alvo $${n(stats.target)}`}
             accent="red"
           />
           <Metric
@@ -497,6 +526,18 @@ export default function Painel() {
             </span>
           </div>
           {session?.access_token && <Gerenciar token={session.access_token} />}
+          <form id="configuracao-metas" onSubmit={salvarMeta} className="management-command-card" style={{ marginTop: 20 }}>
+            <div>
+              <span className="management-eyebrow"><span /> CONFIGURAÇÃO</span>
+              <h3>Meta semanal</h3>
+              <p>Altere o valor usado pelo bot em aprovações, ranking, fechamento e advertências.</p>
+            </div>
+            <label>
+              Valor da meta
+              <input type="number" min="1" max="10000000" step="1" required value={metaValor} onChange={(event) => setMetaValor(event.target.value)} />
+            </label>
+            <button type="submit" className="management-red-button" disabled={savingMeta}>{savingMeta ? "Salvando…" : "Salvar meta"}</button>
+          </form>
         </section>
 
         <div className="management-data-grid">

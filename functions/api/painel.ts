@@ -7,7 +7,7 @@ type Env = {
   PAINEL_ADMIN_EMAILS?: string;
 };
 
-type PanelPayload = Record<string, unknown>;
+type PanelPayload = Record<string, any>;
 
 function json(data: unknown, status = 200, headers: Record<string, string> = {}) {
   return new Response(JSON.stringify(data), {
@@ -86,20 +86,32 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
     return json({ ok: true, comandos: (comandos ?? []).sort((a, b) => a.id - b.id) });
   }
 
-  if (request.method !== "GET") return json({ error: "método não permitido" }, 405);
+  if (request.method === "GET") {
+    if (sameSecret(request.headers.get("x-tdt-secret"), env.TDT_DISCORD_API_SECRET)) {
+      const { data, error } = await supabase.from("tdt_panel_state").select("payload").eq("id", 1).maybeSingle();
+      if (error) return json({ error: "falha ao carregar configuração" }, 500);
+      return json({ meta: data?.payload?.meta ?? null }, 200, { "Cache-Control": "no-store" });
+    }
+    const auth = await requireAdmin(request, env);
+    if (auth.error) return auth.error;
+    const { data, error } = await auth.supabase.from("tdt_panel_state").select("payload, updated_at").eq("id", 1).maybeSingle();
+    if (error) return json({ error: "falha ao carregar painel" }, 500);
+    if (!data) return json(null, 200, { "Cache-Control": "no-store" });
+    return json(data.payload, 200, { "Cache-Control": "no-store" });
+  }
 
+  if (request.method !== "PATCH") return json({ error: "método não permitido" }, 405);
   const auth = await requireAdmin(request, env);
   if (auth.error) return auth.error;
-  const { data, error } = await auth.supabase
-    .from("tdt_panel_state")
-    .select("payload, updated_at")
-    .eq("id", 1)
-    .maybeSingle();
-
-  if (error) {
-    console.error("[Painel] falha ao ler:", error.message);
-    return json({ error: "falha ao carregar painel" }, 500);
-  }
-  if (!data) return json(null, 200, { "Cache-Control": "no-store" });
-  return json(data.payload, 200, { "Cache-Control": "no-store" });
+  let body: { valor?: unknown };
+  try { body = await request.json() as { valor?: unknown }; } catch { return json({ error: "JSON inválido" }, 400); }
+  const valor = Number(body.valor);
+  if (!Number.isInteger(valor) || valor < 1 || valor > 10000000) return json({ error: "A meta deve ser um número inteiro entre 1 e 10.000.000." }, 422);
+  const { data: current, error: readError } = await auth.supabase.from("tdt_panel_state").select("payload").eq("id", 1).maybeSingle();
+  if (readError) return json({ error: "falha ao carregar painel" }, 500);
+  const payload: PanelPayload = current?.payload && typeof current.payload === "object" ? current.payload : {};
+  payload.meta = { ...(payload.meta && typeof payload.meta === "object" ? payload.meta : {}), valor };
+  const { error: updateError } = await auth.supabase.from("tdt_panel_state").upsert({ id: 1, payload, updated_at: new Date().toISOString() });
+  if (updateError) return json({ error: "falha ao atualizar meta" }, 500);
+  return json({ ok: true, meta: payload.meta });
 };

@@ -63,3 +63,7 @@ O token do Discord nunca deve ser enviado para o navegador, para o GitHub ou par
 A antiga implementação em `netlify/functions/painel.mjs` usava Netlify Blobs. Ela não é mais usada pelo painel. Se houver um backup antigo, faça uma chamada autenticada `POST /api/painel` com o JSON do painel para gravá-lo na tabela Supabase.
 
 A página pública de recrutamento continua disponível em `/recrutamento` e não exige autenticação.
+
+### Meta editável pelo painel
+
+`PATCH /api/painel` exige `Authorization: Bearer <access_token>` e recebe `{ "valor": 35000 }`. O bot pode consultar `GET /api/painel` usando o header `x-tdt-secret`; essa resposta retorna somente a configuração da meta. O bot deve consultar a rota a cada minuto usando `TDT_PANEL_URL` e o mesmo `TDT_DISCORD_API_SECRET` configurado no Cloudflare Pages.
