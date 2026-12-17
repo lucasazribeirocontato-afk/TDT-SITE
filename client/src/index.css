@@ -1,3 +1,4 @@
+@import "tailwindcss";
 .site-shell { min-height: 100vh; overflow: hidden; background: #f4f1ed; color: #0b0b0d; }
 .topbar { position: relative; z-index: 10; max-width: 1440px; margin: 0 auto; padding: 23px clamp(22px, 5vw, 76px); display: flex; align-items: center; justify-content: space-between; }
 .brand-lockup { display: inline-flex; align-items: center; gap: 12px; color: #0b0b0d; }
