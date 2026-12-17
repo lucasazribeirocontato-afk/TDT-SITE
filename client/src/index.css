@@ -231,3 +231,24 @@
 @media (max-width: 1050px) { .management-main { padding-left: 28px; padding-right: 28px; }.management-hero { padding-left: 35px; padding-right: 35px; }.module-grid { grid-template-columns: repeat(2, 1fr); }.management-columns { grid-template-columns: 1fr; } }
 @media (max-width: 780px) { .management-sidebar { width: 70px; padding-left: 10px; padding-right: 10px; }.management-sidebar .management-brand { justify-content: center; margin-left: 0; margin-right: 0; }.management-sidebar .management-brand > span:last-child, .management-sidebar .server-card > span:nth-child(2), .management-sidebar .server-card > svg, .management-sidebar .management-nav-label, .management-sidebar .management-nav button:not(.active)::after, .management-sidebar .management-nav button b, .management-sidebar .management-sidebar-foot { display: none; }.server-card { justify-content: center; margin-left: 0; margin-right: 0; border: 0; background: transparent; padding: 0; }.management-nav button { justify-content: center; padding: 13px 6px; }.management-nav button.active::before { display: none; }.management-main { width: calc(100% - 70px); margin-left: 70px; padding: 27px 20px 32px; }.management-header { gap: 12px; }.mobile-brand { display: flex; align-items: center; gap: 11px; }.mobile-brand button { display: inline-flex; align-items: center; justify-content: center; width: 31px; height: 31px; border: 1px solid #2d2d30; background: transparent; color: #aaa8ac; }.management-header > div:nth-child(2) { flex: 1; }.management-header h1 { font-size: 27px; }.management-hero { padding: 32px 27px; }.hero-radar { display: none; }.management-columns { margin-top: 35px; } }
 @media (max-width: 540px) { .management-main { padding-left: 14px; padding-right: 14px; }.management-header { align-items: center; }.management-header p { display: none; }.management-header .management-eyebrow { font-size: 8px; }.management-header h1 { font-size: 23px; }.management-avatar { display: none; }.management-hero { min-height: 300px; padding: 29px 21px; }.management-hero h2 { font-size: 37px; }.hero-actions { flex-wrap: wrap; }.module-grid { gap: 7px; }.module-card { min-height: 137px; padding: 13px; }.module-card strong { font-size: 21px; }.module-arrow { right: 11px; bottom: 13px; }.activity-panel, .discord-panel { padding: 19px 16px; }.activity-item time { display: none; }.management-footer { display: grid; gap: 10px; }.discord-stats strong { font-size: 17px; } }
+
+/* Tema Tropa da Turquia */
+.tdt-wall{background:repeating-linear-gradient(0deg,transparent 0 31px,#ffffff08 31px 32px),#0a0a0a}.tdt-card{background:#141414;border:2px solid #e30a17;box-shadow:6px 6px 0 #5c0006;border-radius:4px 4px 28px 28px}
+.tdt-title,.site-shell h1,.site-shell h2,.site-shell h3{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.02em}
+.site-shell{background:repeating-linear-gradient(0deg,transparent 0 31px,#ffffff08 31px 32px),#0a0a0a;color:#f5f5f5}
+.site-shell :is(p,small,label,.job-details,.result-count,.aside-note){color:#c9c9c9}
+.site-shell :is(h1,h2,h3,a,strong,em){color:#fff;font-style:normal}
+.site-shell .topbar{background:#0a0a0a;border-bottom:4px solid #e30a17}
+.site-shell .main-nav a{color:#fff}.site-shell .main-nav.is-open{background:#141414}
+.site-shell .brand-mark{display:flex;align-items:center;gap:8px;color:#fff}.brand-mark img{width:46px;height:46px}
+.site-shell .hero-section{background:linear-gradient(90deg,#0a0a0af2 35%,#0a0a0a55),url(/bandeira.svg) right center/cover;max-width:none;margin:0;border-bottom:4px solid #fff;align-items:center}
+.site-shell .hero-copy h1{font-size:clamp(52px,9vw,116px);line-height:1.02;text-shadow:5px 5px 0 #e30a17}
+.hero-logo img{width:min(380px,100%);margin:auto;filter:drop-shadow(0 18px 30px #000)}
+.site-shell .ticker{background:#e30a17;color:#fff;transform:rotate(-1deg)}
+.site-shell :is(.job-card,.job-drawer,.drawer-bullet,.benefit-list span){background:#141414;color:#f5f5f5;border-color:#333}
+.site-shell .job-card{border:2px solid #333;border-left:8px solid #e30a17}.site-shell .job-card:hover{border-color:#e30a17}
+.site-shell :is(.search-field,.select-field,input,select,textarea){background:#141414;color:#fff;border-color:#444}
+.site-shell :is(.eyebrow,.job-index,.drawer-label,.job-tags span,.meta-number){color:#ff4b55;background-color:transparent}
+.site-shell :is(.primary-button,.secondary-button){background:#e30a17;color:#fff;border-color:#e30a17}
+.site-shell :is(.process-section,.about-strip,.site-footer){background:#0a0a0a;color:#fff;border-color:#e30a17}
+.site-shell .process-steps :is(div,span){border-color:#e30a17}.site-shell .about-mark{color:#e30a17}

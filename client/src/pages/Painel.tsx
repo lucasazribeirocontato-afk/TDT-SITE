@@ -14,8 +14,8 @@ const n = (v: number) => v.toLocaleString("pt-BR");
 
 function Bloco({ titulo, linhas }: { titulo: string; linhas: ReactNode[] }) {
   return (
-    <section className="rounded-xl border border-red-900 bg-neutral-900 p-4">
-      <h2 className="mb-3 text-lg font-bold text-red-500">{titulo}</h2>
+    <section className="tdt-card p-4">
+      <h2 className="mb-3 tdt-title text-xl text-red-500">{titulo}</h2>
       {linhas.length ? (
         <ul className="max-h-80 divide-y divide-neutral-800 overflow-auto text-sm">
           {linhas.map((l, i) => <li className="py-2" key={i}>{l}</li>)}
@@ -36,10 +36,10 @@ function Login({ onSubmit, email, setEmail, password, setPassword, error, loadin
   configured: boolean;
 }) {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-neutral-950 p-4 text-neutral-100">
-      <form onSubmit={onSubmit} className="w-full max-w-md rounded-2xl border border-red-900 bg-neutral-900 p-7 shadow-2xl">
-        <p className="mb-2 text-xs font-bold uppercase tracking-[.2em] text-red-500">TDT · Gerência</p>
-        <h1 className="mb-2 text-3xl font-bold">Acessar painel</h1>
+    <main className="flex min-h-screen items-center justify-center tdt-wall p-4 text-neutral-100">
+      <form onSubmit={onSubmit} className="w-full max-w-md tdt-card p-7 shadow-2xl">
+        <img src="/tdt-logo.png" alt="Tropa da Turquia" className="mx-auto mb-4 w-36" />
+        <h1 className="tdt-title mb-2 text-4xl">Acessar painel</h1>
         <p className="mb-6 text-sm text-neutral-400">Entre com o usuário cadastrado no Supabase Auth.</p>
         {!configured && <p className="mb-4 rounded-lg bg-amber-950 p-3 text-sm text-amber-300">Configure VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY no Cloudflare Pages.</p>}
         <label className="mb-3 block text-sm text-neutral-300">E-mail<input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1 w-full rounded-lg border border-neutral-700 bg-neutral-800 p-3 text-white outline-none focus:border-red-600" placeholder="admin@empresa.com" /></label>
@@ -98,14 +98,14 @@ export default function Painel() {
     return () => { ativo = false; clearInterval(timer); };
   }, [session?.access_token]);
 
-  if (authLoading) return <main className="flex min-h-screen items-center justify-center bg-neutral-950 text-neutral-400">Carregando…</main>;
+  if (authLoading) return <main className="flex min-h-screen items-center justify-center tdt-wall text-neutral-400">Carregando…</main>;
   if (!user) return <Login onSubmit={entrar} email={email} setEmail={setEmail} password={password} setPassword={setPassword} error={authError?.message ?? ""} loading={loginLoading} configured={isConfigured} />;
 
   return (
-    <main className="min-h-screen bg-neutral-950 p-4 text-neutral-100">
+    <main className="min-h-screen tdt-wall p-4 text-neutral-100">
       <div className="mx-auto max-w-4xl">
         <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
-          <div><h1 className="text-2xl font-bold">TDT • <span className="text-red-500">Gerência</span></h1><p className="text-xs text-neutral-500">{user.email}</p></div>
+          <img src="/tdt-logo.png" alt="" className="w-14" /><div className="mr-auto"><h1 className="tdt-title text-2xl">Tropa da Turquia</h1><p className="text-xs text-neutral-500">{user.email}</p></div>
           <div className="flex items-center gap-4"><a className="text-sm underline" href="/recrutamento">Recrutamento</a><button onClick={() => logout()} className="text-sm text-red-400 hover:text-red-300">Sair</button></div>
         </header>
         {aviso && <p className="mb-4 text-sm text-amber-400">{loadingData ? "Carregando…" : aviso}</p>}
