@@ -883,6 +883,31 @@ a {
   font-size: 12px;
   line-height: 1.55;
 }
+.entry-role-card {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 25px;
+  padding: 14px 15px;
+  border-left: 3px solid #e30a17;
+  background: #1c1719;
+}
+.entry-role-card span {
+  color: #e30a17;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+.entry-role-card strong {
+  color: #fff;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 23px;
+  letter-spacing: -0.05em;
+}
+.entry-role-card small {
+  color: #9d989c;
+  font-size: 11px;
+  line-height: 1.45;
+}
 .recruitment-form label {
   display: block;
   margin: 16px 0;

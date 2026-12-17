@@ -119,6 +119,7 @@ const modes = [
   "Todos os horários",
   ...Array.from(new Set(jobs.map((job) => job.mode))),
 ];
+const ENTRY_ROLE = "Aviãozinho";
 
 function BrandMark({ compact = false }: { compact?: boolean }) {
   return (
@@ -169,7 +170,7 @@ export default function Home() {
     const response = await fetch("/api/ficha", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(dados),
+      body: JSON.stringify({ ...dados, funcao: ENTRY_ROLE }),
     }).catch(() => null);
     if (response?.ok) setSubmitted(true);
     else
@@ -388,39 +389,41 @@ export default function Home() {
           </div>
           <div className="process-heading">
             <h2>
-              Três passos.
+              Comece de baixo.
               <br />
-              <em>Uma decisão.</em>
+              <em>Suba no mérito.</em>
             </h2>
             <p>
-              O processo é direto, transparente e feito para encontrar quem
-              realmente fecha com a tropa.
+              Todo mundo começa como Aviãozinho. O tempo de casa, a postura e o
+              destaque no corre abrem o caminho para a progressão.
             </p>
           </div>
           <div className="process-grid">
             <div>
               <span>01</span>
               <FileText size={21} />
-              <strong>Envie sua ficha</strong>
+              <strong>Entre como Aviãozinho</strong>
               <p>
-                Escolha uma função e conte para a liderança por que você quer
-                colar.
+                Envie seus dados e comece pela base, mostrando que você fecha
+                com a tropa.
               </p>
             </div>
             <div>
               <span>02</span>
               <BadgeCheck size={21} />
-              <strong>Troque uma ideia</strong>
+              <strong>Ganhe confiança</strong>
               <p>
-                Se o perfil bater, a liderança chama você para uma entrevista.
+                Presença, respeito e compromisso contam em cada corre e em cada
+                decisão.
               </p>
             </div>
             <div>
               <span>03</span>
               <Crosshair size={21} />
-              <strong>Mostre na prática</strong>
+              <strong>Progrida no tempo</strong>
               <p>
-                Passou no teste? É hora de vestir o colete e começar o corre.
+                Quem se destaca e cumpre sua palavra recebe novas
+                responsabilidades.
               </p>
             </div>
           </div>
@@ -556,21 +559,20 @@ export default function Home() {
                 onSubmit={handleApply}
               >
                 <div className="drawer-serial">
-                  NOVA FICHA <span /> PERFIL DE COMPROMISSO
+                  NOVA FICHA <span /> CARGO INICIAL: {ENTRY_ROLE.toUpperCase()}
                 </div>
                 <h2>Entrar pra tropa.</h2>
                 <p>
-                  Não escolha uma vaga no automático. Diga em qual função você
-                  se identifica e qual garante que consegue cumprir.
+                  O cargo de entrada é Aviãozinho. A progressão acontece com o
+                  tempo e com o destaque reconhecido pela liderança.
                 </p>
-                <label>
-                  Função com a qual você se identifica e garante cumprir
-                  <input
-                    name="funcao"
-                    required
-                    placeholder="Ex: piloto de fuga"
-                  />
-                </label>
+                <div className="entry-role-card">
+                  <span>CARGO DE ENTRADA</span>
+                  <strong>{ENTRY_ROLE}</strong>
+                  <small>
+                    Mostre seu valor. A tropa acompanha sua evolução.
+                  </small>
+                </div>
                 <label>
                   Nome
                   <input
