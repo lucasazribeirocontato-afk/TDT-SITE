@@ -7,7 +7,7 @@ type Env = {
   PAINEL_ADMIN_EMAILS?: string;
 };
 
-type PanelPayload = Record<string, unknown>;
+type PanelPayload = Record<string, any>;
 
 function json(data: unknown, status = 200, headers: Record<string, string> = {}) {
   return new Response(JSON.stringify(data), {
@@ -45,6 +45,16 @@ async function requireAdmin(request: Request, env: Env) {
   return { supabase, user: data.user };
 }
 
+async function readState(supabase: ReturnType<typeof createClient>) {
+  const { data, error } = await supabase
+    .from("tdt_panel_state")
+    .select("payload, updated_at")
+    .eq("id", 1)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
 export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
   if (!env.VITE_SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
     return json({ error: "Supabase do servidor não configurado" }, 503);
@@ -53,11 +63,10 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
   const supabase = createClient(env.VITE_SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
+  const botAuthorized = sameSecret(request.headers.get("x-tdt-secret"), env.TDT_DISCORD_API_SECRET);
 
   if (request.method === "POST") {
-    if (!sameSecret(request.headers.get("x-tdt-secret"), env.TDT_DISCORD_API_SECRET)) {
-      return json({ error: "segredo inválido" }, 401);
-    }
+    if (!botAuthorized) return json({ error: "segredo inválido" }, 401);
     const text = await request.text();
     if (text.length > 1_000_000) return json({ error: "payload grande demais" }, 413);
 
@@ -68,10 +77,6 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
       return json({ error: "JSON inválido" }, 400);
     }
 
-    const feitos = Array.isArray(payload.feitos) ? (payload.feitos as any[]) : [];
-    delete payload.feitos;
-    for (const f of feitos) await supabase.from("tdt_comandos").update({ status: f.erro ? "falhou" : "feito", erro: f.erro ?? null }).eq("id", f.id);
-
     const { error } = await supabase.from("tdt_panel_state").upsert({
       id: 1,
       payload,
@@ -81,25 +86,65 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
       console.error("[Painel] falha ao salvar:", error.message);
       return json({ error: "falha ao salvar painel" }, 500);
     }
-    // marca como enviado antes de entregar, para nunca aplicar duas vezes
-    const { data: comandos } = await supabase.from("tdt_comandos").update({ status: "enviado" }).eq("status", "pendente").select("id, comando");
-    return json({ ok: true, comandos: (comandos ?? []).sort((a, b) => a.id - b.id) });
+    return json({ ok: true });
   }
 
-  if (request.method !== "GET") return json({ error: "método não permitido" }, 405);
+  if (request.method === "GET") {
+    // O bot usa este caminho para sincronizar a meta sem receber a chave do Supabase.
+    if (botAuthorized) {
+      try {
+        const data = await readState(supabase);
+        return json({ meta: data?.payload?.meta ?? null }, 200, { "Cache-Control": "no-store" });
+      } catch (error) {
+        console.error("[Painel] falha ao ler para o bot:", error);
+        return json({ error: "falha ao carregar configuração" }, 500);
+      }
+    }
+
+    const auth = await requireAdmin(request, env);
+    if (auth.error) return auth.error;
+    try {
+      const data = await readState(auth.supabase);
+      if (!data) return json(null, 200, { "Cache-Control": "no-store" });
+      return json(data.payload, 200, { "Cache-Control": "no-store" });
+    } catch (error) {
+      console.error("[Painel] falha ao ler:", error);
+      return json({ error: "falha ao carregar painel" }, 500);
+    }
+  }
+
+  if (request.method !== "PATCH") return json({ error: "método não permitido" }, 405);
 
   const auth = await requireAdmin(request, env);
   if (auth.error) return auth.error;
-  const { data, error } = await auth.supabase
-    .from("tdt_panel_state")
-    .select("payload, updated_at")
-    .eq("id", 1)
-    .maybeSingle();
 
-  if (error) {
-    console.error("[Painel] falha ao ler:", error.message);
-    return json({ error: "falha ao carregar painel" }, 500);
+  let body: { valor?: unknown };
+  try {
+    body = await request.json() as { valor?: unknown };
+  } catch {
+    return json({ error: "JSON inválido" }, 400);
   }
-  if (!data) return json(null, 200, { "Cache-Control": "no-store" });
-  return json(data.payload, 200, { "Cache-Control": "no-store" });
+
+  const valor = Number(body.valor);
+  if (!Number.isInteger(valor) || valor < 1 || valor > 10_000_000) {
+    return json({ error: "A meta deve ser um número inteiro entre 1 e 10.000.000." }, 422);
+  }
+
+  try {
+    const current = await readState(auth.supabase);
+    const payload: PanelPayload = current?.payload && typeof current.payload === "object" ? current.payload : {};
+    const currentMeta = payload.meta && typeof payload.meta === "object" ? payload.meta : {};
+    payload.meta = { ...currentMeta, valor };
+
+    const { error } = await auth.supabase.from("tdt_panel_state").upsert({
+      id: 1,
+      payload,
+      updated_at: new Date().toISOString(),
+    });
+    if (error) throw error;
+    return json({ ok: true, meta: payload.meta });
+  } catch (error) {
+    console.error("[Painel] falha ao atualizar meta:", error);
+    return json({ error: "falha ao atualizar meta" }, 500);
+  }
 };
