@@ -1,4 +1,5 @@
 import { FormEvent, ReactNode, useEffect, useState } from "react";
+import Gerenciar from "@/components/Gerenciar";
 import { useAuth } from "@/_core/hooks/useAuth";
 
 type Dados = {
@@ -109,6 +110,7 @@ export default function Painel() {
           <div className="flex items-center gap-4"><a className="text-sm underline" href="/recrutamento">Recrutamento</a><button onClick={() => logout()} className="text-sm text-red-400 hover:text-red-300">Sair</button></div>
         </header>
         {aviso && <p className="mb-4 text-sm text-amber-400">{loadingData ? "Carregando…" : aviso}</p>}
+        {session?.access_token && <Gerenciar token={session.access_token} />}
         {dados && (
           <>
             <p className="mb-4 text-xs text-neutral-500">Atualizado em {new Date(dados.atualizado).toLocaleString("pt-BR")}</p>

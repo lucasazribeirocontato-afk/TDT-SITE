@@ -68,6 +68,10 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
       return json({ error: "JSON inválido" }, 400);
     }
 
+    const feitos = Array.isArray(payload.feitos) ? (payload.feitos as any[]) : [];
+    delete payload.feitos;
+    for (const f of feitos) await supabase.from("tdt_comandos").update({ status: f.erro ? "falhou" : "feito", erro: f.erro ?? null }).eq("id", f.id);
+
     const { error } = await supabase.from("tdt_panel_state").upsert({
       id: 1,
       payload,
@@ -77,7 +81,9 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
       console.error("[Painel] falha ao salvar:", error.message);
       return json({ error: "falha ao salvar painel" }, 500);
     }
-    return json({ ok: true });
+    // marca como enviado antes de entregar, para nunca aplicar duas vezes
+    const { data: comandos } = await supabase.from("tdt_comandos").update({ status: "enviado" }).eq("status", "pendente").select("id, comando");
+    return json({ ok: true, comandos: (comandos ?? []).sort((a, b) => a.id - b.id) });
   }
 
   if (request.method !== "GET") return json({ error: "método não permitido" }, 405);

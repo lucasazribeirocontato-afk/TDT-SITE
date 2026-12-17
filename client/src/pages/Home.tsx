@@ -1,3 +1,4 @@
+import { toast } from "sonner";
 import {
   ArrowUpRight,
   BriefcaseBusiness,
@@ -155,9 +156,12 @@ export default function Home() {
     setSubmitted(false);
   };
 
-  const handleApply = (event: FormEvent<HTMLFormElement>) => {
+  const handleApply = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setSubmitted(true);
+    const dados = Object.fromEntries(new FormData(event.currentTarget));
+    const r = await fetch("/api/ficha", { method: "POST", body: JSON.stringify({ ...dados, funcao: selectedJob?.title }) }).catch(() => null);
+    if (r?.ok) setSubmitted(true);
+    else toast.error("Não consegui enviar. Tente de novo ou chame um líder no Discord.");
   };
 
   return (
@@ -279,9 +283,9 @@ export default function Home() {
                 <button className="primary-button drawer-cta" onClick={() => setShowApplication(true)}>Quero essa função <ArrowUpRight size={17} /></button>
               </>
             ) : submitted ? (
-              <div className="application-success"><div className="success-icon"><CheckCircle2 size={28} /></div><h2>Ficha preenchida.</h2><p>Agora chame um líder no Discord da TDT e mande essas informações. O site ainda não envia a ficha sozinho.</p><button className="secondary-button" onClick={() => setSelectedJob(null)}>Voltar</button></div>
+              <div className="application-success"><div className="success-icon"><CheckCircle2 size={28} /></div><h2>Ficha enviada.</h2><p>A liderança vai analisar e te chamar no Discord.</p><button className="secondary-button" onClick={() => setSelectedJob(null)}>Voltar</button></div>
             ) : (
-              <form className="application-form" onSubmit={handleApply}><h2>Entrar pra tropa</h2><p>Vaga: {selectedJob.title}</p><label>Nome do personagem<input required /></label><label>ID na cidade<input required inputMode="numeric" /></label><label>Seu Discord<input required /></label><label>Por que quer colar com a TDT?<textarea required rows={4} /></label><button className="primary-button" type="submit">Enviar ficha</button></form>
+              <form className="application-form" onSubmit={handleApply}><h2>Entrar pra tropa</h2><p>Vaga: {selectedJob.title}</p><label>Nome do personagem<input name="nome" required /></label><label>ID na cidade<input name="id" required inputMode="numeric" /></label><label>Seu Discord<input name="discord" required /></label><label>Por que quer colar com a TDT?<textarea name="motivo" required rows={4} /></label><button className="primary-button" type="submit">Enviar ficha</button></form>
             )}
           </aside>
         </div>
