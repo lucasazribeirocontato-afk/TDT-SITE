@@ -92,23 +92,6 @@ const jobs: Job[] = [
     requirements: ["Constância", "Organização", "Honestidade com o cofre"],
     benefits: ["Colete da tropa", "Apoio dos irmãos", "Parte no cofre"],
   },
-  {
-    id: 4,
-    title: "Recrutador",
-    area: "Recrutamento",
-    location: "Cidade TDT",
-    mode: "Dia",
-    type: "Membro",
-    description:
-      "Encontra quem tem o perfil da casa e acompanha cada novo membro no primeiro corre.",
-    responsibilities: [
-      "Entrevistar novatos",
-      "Explicar as regras",
-      "Acompanhar o período de teste",
-    ],
-    requirements: ["Boa conversa", "Paciência", "Conhecer o RP"],
-    benefits: ["Colete da tropa", "Apoio dos irmãos", "Parte no cofre"],
-  },
 ];
 
 const areas = [
