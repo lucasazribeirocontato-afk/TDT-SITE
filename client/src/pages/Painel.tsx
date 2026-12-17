@@ -47,6 +47,7 @@ type Dados = {
 };
 
 const n = (value: number) => value.toLocaleString("pt-BR");
+const WEEKLY_TARGET_PER_MEMBER = 50_000;
 
 function Login({
   onSubmit,
@@ -244,7 +245,7 @@ export default function Painel() {
   };
 
   const stats = useMemo(() => {
-    const target = dados?.meta.valor ?? 0;
+    const target = (dados?.membros.length ?? 0) * WEEKLY_TARGET_PER_MEMBER;
     const current = dados?.meta.total ?? 0;
     return {
       target,
@@ -458,7 +459,7 @@ export default function Painel() {
             icon={<CircleDollarSign size={17} />}
             label="META DA SEMANA"
             value={`$${n(stats.current)}`}
-            note={`de $${n(stats.target)} planejados`}
+            note={`$50k por membro · alvo $${n(stats.target)}`}
             accent="red"
           />
           <Metric
