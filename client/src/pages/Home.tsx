@@ -169,7 +169,7 @@ export default function Home() {
     const response = await fetch("/api/ficha", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...dados, funcao: selectedJob?.title }),
+      body: JSON.stringify(dados),
     }).catch(() => null);
     if (response?.ok) setSubmitted(true);
     else
@@ -527,7 +527,7 @@ export default function Home() {
                   className="drawer-red-button"
                   onClick={() => setShowApplication(true)}
                 >
-                  Quero essa função <ArrowUpRight size={17} />
+                  Preencher ficha <ArrowUpRight size={17} />
                 </button>
               </>
             ) : submitted ? (
@@ -556,12 +556,21 @@ export default function Home() {
                 onSubmit={handleApply}
               >
                 <div className="drawer-serial">
-                  NOVA FICHA <span /> FUNÇÃO: {selectedJob.title.toUpperCase()}
+                  NOVA FICHA <span /> PERFIL DE COMPROMISSO
                 </div>
                 <h2>Entrar pra tropa.</h2>
                 <p>
-                  Preencha seus dados. A liderança vai analisar com atenção.
+                  Não escolha uma vaga no automático. Diga em qual função você
+                  se identifica e qual garante que consegue cumprir.
                 </p>
+                <label>
+                  Função com a qual você se identifica e garante cumprir
+                  <input
+                    name="funcao"
+                    required
+                    placeholder="Ex: piloto de fuga"
+                  />
+                </label>
                 <label>
                   Nome
                   <input
