@@ -37,8 +37,6 @@ A Function espera estas rotas:
 
 - `GET /api/painel`: exige `Authorization: Bearer <access_token>` do Supabase.
 - `POST /api/painel`: exige o header `x-tdt-secret` e é usado pelo bot.
-- `PATCH /api/painel`: exige `Authorization: Bearer <access_token>` e atualiza a meta semanal com `{ "valor": 35000 }`.
-- `GET /api/painel` com `x-tdt-secret`: retorna somente a configuração de meta para o bot.
 
 ## Configuração do Supabase
 
@@ -59,8 +57,6 @@ Content-Type: application/json
 ```
 
 O token do Discord nunca deve ser enviado para o navegador, para o GitHub ou para o Cloudflare Pages.
-
-No painel autenticado, a seção **Configuração das metas** permite alterar o valor semanal. O bot consulta essa configuração a cada minuto usando `TDT_PANEL_URL` e `TDT_DISCORD_API_SECRET`; o novo valor passa a ser usado nas aprovações, ranking, fechamento e advertências. O comando `/metas` no Discord continua funcionando como alternativa e também pode alterar o valor localmente.
 
 ## Migração de dados antigos
 
