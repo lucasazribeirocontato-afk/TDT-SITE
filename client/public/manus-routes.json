@@ -1,0 +1,8 @@
+{
+  "routes": [
+    { "path": "/", "title": "Gerência TDT" },
+    { "path": "/recrutamento", "title": "Carreiras TDT" },
+    { "path": "/admin", "title": "Painel de recrutamento" },
+    { "path": "/404", "title": "Página não encontrada" }
+  ]
+}
